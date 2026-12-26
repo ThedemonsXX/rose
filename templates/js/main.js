@@ -1,8 +1,8 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
-import { Universe } from "./universe.js?v=30b65c4";
-import { RoseScene } from "./rose.js?v=30b65c4";
-import { loadTranslations } from "./translations.js?v=30b65c4";
-import { easeInOutCubic, easeOutCubic } from "./animations.js?v=30b65c4";
+import { Universe } from "./universe.js?v=text-rose-20261226d";
+import { RoseScene } from "./rose.js?v=text-rose-20261226d";
+import { loadTranslations } from "./translations.js?v=text-rose-20261226d";
+import { easeInOutCubic, easeOutCubic } from "./animations.js?v=text-rose-20261226d";
 
 const cosmos = document.querySelector("#cosmos");
 const universe = new Universe(cosmos);
