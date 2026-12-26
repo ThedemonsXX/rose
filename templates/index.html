@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090611">
+  <title>Rose of Words</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=DM+Sans:wght:wght@300;400;500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <main id="experience" aria-label="A rose formed from expressions of love">
+    <canvas id="cosmos" aria-hidden="true"></canvas>
+    <div id="webgl" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <section class="cinematic-copy" aria-live="polite">
+      <p id="scene-eyebrow" class="scene-eyebrow">Somewhere in this endless universe...</p>
+      <h1 id="love-word">I LOVE YOU</h1>
+      <p id="scene-translation" class="scene-translation"></p>
+      <p id="final-message" class="final-message">And if words could become a flower, this one would still not be enough to show how much you mean to me.</p>
+    </section>
+    <div class="controls">
+      <button id="bloom-button" type="button" aria-label="Make the rose bloom again">
+        <span class="bloom-icon" aria-hidden="true"></span>
+        <span>Make it bloom again</span>
+      </button>
+      <button id="sound-button" type="button" aria-pressed="false" aria-label="Enable ambient sound">
+        <span id="sound-icon" aria-hidden="true">♪</span>
+      </button>
+    </div>
+  </main>
+  <noscript>This experience requires JavaScript.</noscript>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
