@@ -1,4 +1,3 @@
-import * from "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
 export function createSwirl(THREE, count = 900) {
   const positions = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
