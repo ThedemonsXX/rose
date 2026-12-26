@@ -30,6 +30,7 @@ export class RoseScene {
   }
 
   addLighting() {
+    const THREE = this.THREE;
     const key = new THREE.PointLight(0xff80bb, 38, 18, 2);
     key.position.set(-2.8, 3.5, 4);
     this.scene.add(key);
