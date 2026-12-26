@@ -1,4 +1,4 @@
-import { createSwirl, updateSwirl } from "./particles.js?v=text-rose-20261226d";
+import { createSwirl, updateSwirl } from "./particles.js?v=text-rose-detail3-20261226";
 
 export class RoseScene {
   constructor(THREE, container, translations) {
@@ -48,8 +48,12 @@ export class RoseScene {
   petalPoint(angle, u, v, length, width, baseY, rise, cup) {
     const THREE = this.THREE;
     const r = .11 + u * length;
-    const taper = Math.sin(Math.PI * Math.pow(u, .82));
-    const side = v * width * taper;
+    const rootTaper = Math.sin(Math.PI * .5 * Math.min(1, u / .18));
+    const tipPosition = Math.max(0, Math.min(1, (u - .62) / .38));
+    const tipTaper = u <= .78 ? 1 : Math.sqrt(1 - tipPosition * tipPosition);
+    const taper = rootTaper * tipTaper;
+    const edgeRipple = 1 + .035 * Math.sin(u * 24 + v * 3) * u;
+    const side = v * width * taper * edgeRipple;
     const x = Math.cos(angle) * r - Math.sin(angle) * side;
     const y = Math.sin(angle) * r + Math.cos(angle) * side;
     const z = baseY + rise * Math.pow(u, 1.18) + cup * Math.pow(u, 1.7) * (1 - .48 * v * v);
@@ -62,23 +66,24 @@ export class RoseScene {
     canvas.width = 512;
     canvas.height = 256;
     const ctx = canvas.getContext("2d");
-    for (let row = 0; row < 6; row++) {
+    for (let row = 0; row < 9; row++) {
       const phrase = this.phraseAt(index * 13 + ring * 29 + row * 7);
-      const y = 28 + row * 40;
+      const y = 18 + row * 27;
       const rtl = /[\u0590-\u08ff]/.test(phrase);
-      const fontSize = phrase.length > 24 ? 18 : phrase.length > 15 ? 21 : 24;
+      const fontSize = phrase.length > 24 ? 16 : phrase.length > 15 ? 18 : 20;
       ctx.font = `600 ${fontSize}px "Cormorant Garamond", serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.direction = rtl ? "rtl" : "ltr";
       ctx.shadowColor = row % 3 === 0 ? "rgba(255, 164, 220, .95)" : "rgba(255, 95, 173, .8)";
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 8;
       const gradient = ctx.createLinearGradient(0, y - 10, 512, y + 10);
-      gradient.addColorStop(0, "rgba(255, 190, 225, .74)");
-      gradient.addColorStop(.5, row % 2 ? "rgba(255, 246, 252, .98)" : "rgba(255, 133, 198, .98)");
-      gradient.addColorStop(1, "rgba(226, 163, 255, .76)");
+      gradient.addColorStop(0, "rgba(255, 190, 225, .52)");
+      gradient.addColorStop(.5, row % 3 ? "rgba(255, 235, 248, .86)" : "rgba(255, 133, 198, .88)");
+      gradient.addColorStop(1, "rgba(226, 163, 255, .54)");
       ctx.fillStyle = gradient;
-      ctx.fillText(phrase, 256, y, 500);
+      const offset = Math.sin(row * .78 + index * .42) * 11;
+      ctx.fillText(phrase, 256 + offset, y, 500);
     }
 
     const texture = new THREE.CanvasTexture(canvas);
@@ -89,14 +94,14 @@ export class RoseScene {
 
   makePetal(index, ring, count, inner) {
     const THREE = this.THREE;
-    const angle = (index / count) * Math.PI * 2 + ring * .34;
-    const length = inner ? .52 + ring * .12 : 1.34 + (ring - 3) * .11;
-    const width = inner ? .34 + ring * .04 : .5 + (ring - 3) * .025;
-    const baseY = ring * .025;
-    const rise = inner ? .08 : .03;
-    const cup = inner ? .05 : -.28;
-    const segmentsU = 12;
-    const segmentsV = 7;
+    const angle = (index / count) * Math.PI * 2 + ring * .22 + (ring % 2 ? Math.PI / count : 0);
+    const length = inner ? .48 + ring * .11 : 1.08 + (ring - 3) * .26;
+    const width = inner ? .34 + ring * .04 : .62 + (ring - 3) * .06;
+    const baseY = inner ? .13 - ring * .035 : .025 - (ring - 3) * .02;
+    const rise = inner ? .12 : .035;
+    const cup = inner ? .12 : -.15;
+    const segmentsU = 20;
+    const segmentsV = 12;
     const positions = [];
     const uvs = [];
     const indices = [];
@@ -129,11 +134,10 @@ export class RoseScene {
       transparent: true,
       opacity: 0,
       depthWrite: false,
-      side: THREE.DoubleSide,
-      blending: THREE.AdditiveBlending
+      side: THREE.DoubleSide
     });
     const mesh = new THREE.Mesh(geometry, material);
-    mesh.userData = { ring, inner, index, delay: ring * .16 + (index % count) * .012 };
+    mesh.userData = { ring, inner, index, delay: ring * .09 + (index % count) * .006 };
     mesh.scale.set(.04, .04, .04);
     return mesh;
   }
@@ -145,7 +149,7 @@ export class RoseScene {
     flower.position.y = .5;
 
     for (let ring = 0; ring < 5; ring++) {
-      const count = ring < 2 ? 7 : 9;
+      const count = 5 + ring;
       for (let i = 0; i < count; i++) {
         const petal = this.makePetal(i, ring, count, ring < 3);
         flower.add(petal);
@@ -173,9 +177,9 @@ export class RoseScene {
       new THREE.Vector3(.14, -2.45, 0)
     ]);
     this.greenWords = new THREE.Group();
-    for (let i = 0; i < 19; i++) {
-      const sprite = this.makeTextSprite(this.phraseAt(i + 11), .064, "#c8ffd8");
-      sprite.position.copy(stemCurve.getPoint(i / 18));
+    for (let i = 0; i < 23; i++) {
+      const sprite = this.makeTextSprite(this.phraseAt(i + 11), .09, "#c8ffd8");
+      sprite.position.copy(stemCurve.getPoint(i / 22));
       sprite.position.z += .3;
       sprite.material.opacity = 0;
       this.greenWords.add(sprite);
@@ -193,7 +197,7 @@ export class RoseScene {
           const spread = Math.sin(Math.PI * t) * .14;
           const sprite = this.makeTextSprite(
             this.phraseAt(leafWordIndex++),
-            .05,
+            .06,
             "#c8ffd8"
           );
           sprite.position.set(
@@ -258,10 +262,9 @@ export class RoseScene {
   bloom(progress) {
     const eased = 1 - Math.pow(1 - Math.max(0, Math.min(1, progress)), 3);
     for (const petal of this.petals) {
-      const local = Math.max(0, Math.min(1, (progress - petal.userData.delay) / .82));
+      const local = Math.max(0, Math.min(1, (progress - petal.userData.delay) / (1 - petal.userData.delay)));
       const scale = 1 - Math.pow(1 - local, 3);
       petal.scale.set(scale, scale, scale);
-      petal.rotation.z = (1 - scale) * .18 * (petal.userData.index % 2 ? 1 : -1);
     }
     if (this.bud) this.bud.scale.setScalar(.04 + eased * .96);
     if (this.greenWords) {
@@ -278,6 +281,11 @@ export class RoseScene {
     this.root.rotation.x += (-targetY - this.root.rotation.x) * .018;
     this.root.position.y = .15 + Math.sin(elapsed * .00055) * .055;
     this.root.rotation.z = Math.sin(elapsed * .00023) * .018;
+    for (const petal of this.petals) {
+      const sway = Math.sin(elapsed * .00042 + petal.userData.ring * 1.7 + petal.userData.index) * .008 * bloom;
+      petal.rotation.z = sway;
+      petal.rotation.x = Math.cos(elapsed * .00031 + petal.userData.index) * .005 * bloom;
+    }
     updateSwirl(this.swirl, elapsed, bloom);
     for (const petal of this.petals) {
       petal.material.opacity = Math.min(.96, Math.max(0, bloom * 1.2 - petal.userData.delay));
